@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI PATHFINDER - Intelligent Shortest Path Navigation System{% endblock %}</title>
+    <meta name="description" content="Grid-based intelligent shortest path navigation system using the A* Search Algorithm implemented from scratch in Python with Flask.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="{{ url_for('home') }}" class="brand" aria-label="AI PATHFINDER Home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="6" height="6" rx="1"/>
+                        <rect x="15" y="15" width="6" height="6" rx="1"/>
+                        <path d="M9 6h4a2 2 0 0 1 2 2v7"/>
+                        <path d="M12 12l3 3"/>
+                        <circle cx="6" cy="18" r="2"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>AI PATHFINDER</strong>
+                    <small>A* Navigation System</small>
+                </span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="{{ url_for('home') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('visualizer') }}" class="nav-link {% if active_page == 'visualizer' %}active{% endif %}">Visualizer</a>
+                <a href="{{ url_for('learn') }}" class="nav-link {% if active_page == 'learn' %}active{% endif %}">Algorithm Guide</a>
+                <a href="{{ url_for('about') }}" class="nav-link {% if active_page == 'about' %}active{% endif %}">About Project</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Page Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="footer-title">AI PATHFINDER</div>
+                <p>Intelligent Shortest Path Navigation System built with Python, Flask, and a from-scratch A* Search Algorithm using Manhattan distance.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('visualizer') }}">Pathfinding Visualizer</a></li>
+                    <li><a href="{{ url_for('learn') }}">Algorithm Learning</a></li>
+                    <li><a href="{{ url_for('about') }}">About Project</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Core Stack</h4>
+                <ul>
+                    <li>Python 3 &amp; <code>heapq</code></li>
+                    <li>Flask REST API Backend</li>
+                    <li>Manhattan Heuristic</li>
+                    <li>HTML5 / CSS3 / JavaScript</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Academic Project</h4>
+                <p class="footer-note">5th Semester Information Science Engineering<br>Artificial Intelligence Programming Assignment</p>
+                <span class="footer-badge">Backend: <code>astar.py</code></span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-inner">
+                <span>AI PATHFINDER &mdash; Python-Powered A* Search Visualization</span>
+                <span>All pathfinding calculations execute on the Python Flask backend.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

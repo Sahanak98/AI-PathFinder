@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Algorithm Learning Guide - AI PATHFINDER{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <span class="section-tag">Theory &amp; Concepts</span>
+        <h1>Algorithm Learning Guide</h1>
+        <p>Clear, beginner-friendly explanations of Artificial Intelligence, Informed Search, Manhattan Distance, A* cost formulas, pseudocode, and a visual flowchart.</p>
+    </div>
+</section>
+
+<!-- Core AI Concepts -->
+<section class="section">
+    <div class="container">
+        <div class="two-col">
+            <div class="card">
+                <div class="card-kicker">Foundation</div>
+                <h2>What is Artificial Intelligence?</h2>
+                <p>
+                    Artificial Intelligence (AI) is the branch of computer science focused on building systems
+                    capable of performing tasks that typically require human intelligence&mdash;such as planning,
+                    reasoning, learning, and finding optimal routes through complex environments.
+                </p>
+                <p>
+                    In AI PATHFINDER, the intelligent agent perceives a 2D map with obstacles and computes the
+                    lowest-cost sequence of actions to reach a goal cell.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-kicker">Search Strategy</div>
+                <h2>Informed vs Uninformed Search</h2>
+                <p>
+                    <strong>Uninformed (Blind) Search</strong> such as BFS or Dijkstra explores outward without
+                    knowing where the destination lies.
+                </p>
+                <p>
+                    <strong>Informed (Heuristic) Search</strong> such as A* uses extra problem-specific knowledge
+                    (a heuristic estimate) to steer the search toward the destination, dramatically reducing
+                    wasted exploration while keeping optimality.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-kicker">Estimation</div>
+                <h2>What is a Heuristic Function?</h2>
+                <p>
+                    A heuristic function <code>h(n)</code> estimates the remaining cost from the current node
+                    <code>n</code> to the destination.
+                </p>
+                <p>
+                    A heuristic is <strong>admissible</strong> if it <em>never overestimates</em> the true shortest
+                    remaining cost. An admissible heuristic guarantees that A* finds the optimal shortest path.
+                </p>
+            </div>
+
+            <div class="card card-accent">
+                <div class="card-kicker">Distance Formula</div>
+                <h2>Manhattan Distance Heuristic</h2>
+                <p>
+                    Because movement is restricted to 4 directions (Up, Down, Left, Right), diagonal shortcuts
+                    are disallowed. Therefore, the exact minimum steps on an empty grid is Manhattan distance:
+                </p>
+                <div class="formula-banner" style="margin:1rem 0;">
+                    <code style="font-size:1.15rem;padding:0.45rem 1.1rem;">h(n) = |x1 - x2| + |y1 - y2|</code>
+                </div>
+                <p>
+                    <strong>Example:</strong> From <code>(1, 2)</code> to <code>(4, 6)</code>:
+                    <code>|1 - 4| + |2 - 6| = 3 + 4 = 7</code> steps.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- G, H, F Costs -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-tag">Evaluation Function</span>
+            <h2>Understanding G, H, and F Costs</h2>
+            <p>Every candidate node placed inside the priority queue is scored using <code>f(n) = g(n) + h(n)</code>.</p>
+        </div>
+
+        <div class="three-col">
+            <div class="card">
+                <div class="badge-circle">G</div>
+                <h3>g(n) &mdash; Actual Cost</h3>
+                <p>Exact cost travelled from the Start node to node <code>n</code>.</p>
+                <p><code>g(start) = 0</code><br><code>g(neighbor) = g(current) + 1</code></p>
+            </div>
+            <div class="card">
+                <div class="badge-circle cyan">H</div>
+                <h3>h(n) &mdash; Heuristic Cost</h3>
+                <p>Estimated cost remaining from node <code>n</code> to the Destination.</p>
+                <p><code>h(n) = |r1 - r2| + |c1 - c2|</code><br><code>h(goal) = 0</code></p>
+            </div>
+            <div class="card">
+                <div class="badge-circle gold">F</div>
+                <h3>f(n) &mdash; Total Estimated Cost</h3>
+                <p>Priority value used by Python&rsquo;s <code>heapq</code> min-heap.</p>
+                <p><code>f(n) = g(n) + h(n)</code><br>Lowest <code>f(n)</code> is expanded first!</p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+            <div class="card-kicker">Numerical Example</div>
+            <h3>Step-by-Step Mini Calculation</h3>
+            <p>Suppose Start is <code>(0, 0)</code> and Goal is <code>(2, 2)</code> with an obstacle at <code>(0, 1)</code>:</p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Expanded Node</th>
+                            <th>g(n)</th>
+                            <th>h(n)</th>
+                            <th>f(n) = g + h</th>
+                            <th>Action Taken</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><code>(0, 0)</code></td>
+                            <td>0</td>
+                            <td>4</td>
+                            <td><strong>4</strong></td>
+                            <td>Ignore wall <code>(0, 1)</code>; push neighbor <code>(1, 0)</code> with f = 1 + 3 = 4.</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><code>(1, 0)</code></td>
+                            <td>1</td>
+                            <td>3</td>
+                            <td><strong>4</strong></td>
+                            <td>Push <code>(1, 1)</code> (g=2, h=2, f=4) and <code>(2, 0)</code> (g=2, h=2, f=4).</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><code>(1, 1)</code></td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td><strong>4</strong></td>
+                            <td>Push <code>(1, 2)</code> (g=3, h=1, f=4) and <code>(2, 1)</code> (g=3, h=1, f=4).</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><code>(1, 2)</code></td>
+                            <td>3</td>
+                            <td>1</td>
+                            <td><strong>4</strong></td>
+                            <td>Push Goal <code>(2, 2)</code> (g=4, h=0, f=4).</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td><code>(2, 2)</code></td>
+                            <td>4</td>
+                            <td>0</td>
+                            <td><strong>4</strong></td>
+                            <td>Goal reached! Reconstruct path: <code>(0,0) &rarr; (1,0) &rarr; (1,1) &rarr; (1,2) &rarr; (2,2)</code>. Cost = 4.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pseudocode & Flowchart -->
+<section class="section">
+    <div class="container">
+        <div class="two-col">
+            <div>
+                <span class="section-tag">Logic Blueprint</span>
+                <h2 style="margin:0.2rem 0 1rem;">A* Algorithm Pseudocode</h2>
+                <pre class="code-block">function A_STAR(grid, start, goal):
+    open_heap = MinPriorityQueue()
+    push (f = h(start, goal), start) into open_heap
+    came_from = {}
+    g_score = {start: 0}
+    closed_set = set()
+
+    while open_heap is not empty:
+        current = pop node with lowest f from open_heap
+
+        if current in closed_set:
+            continue
+        add current to closed_set
+
+        if current == goal:
+            return RECONSTRUCT_PATH(came_from, goal)
+
+        for each valid neighbor (Up, Down, Left, Right):
+            if neighbor is obstacle or in closed_set:
+                continue
+
+            tentative_g = g_score[current] + 1
+
+            if neighbor not in g_score or tentative_g &lt; g_score[neighbor]:
+                came_from[neighbor] = current
+                g_score[neighbor] = tentative_g
+                h = |neighbor.row - goal.row| + |neighbor.col - goal.col|
+                f = tentative_g + h
+                push (f, h, neighbor) into open_heap
+
+    return NO_PATH_FOUND</pre>
+            </div>
+
+            <div>
+                <span class="section-tag">Visual Flow</span>
+                <h2 style="margin:0.2rem 0 1rem;">A* Search Flowchart</h2>
+                <div class="svg-diagram-card">
+                    <svg viewBox="0 0 380 610" width="360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A* Search Algorithm Flowchart">
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8f6ed5"/>
+                            </marker>
+                            <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e05879"/>
+                            </marker>
+                            <marker id="arrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2ea86f"/>
+                            </marker>
+                        </defs>
+                        <!-- Start -->
+                        <rect x="105" y="10" width="170" height="42" rx="21" fill="#8f6ed5" stroke="#b69ef0" stroke-width="1.5"/>
+                        <text x="190" y="36" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">Start: Grid, S, G</text>
+                        <line x1="190" y1="52" x2="190" y2="76" stroke="#8f6ed5" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                        <!-- Init -->
+                        <rect x="55" y="78" width="270" height="50" rx="12" fill="#f7f2ff" stroke="#b69ef0" stroke-width="1.6"/>
+                        <text x="190" y="100" fill="#2e1e47" font-size="11.5" font-weight="600" text-anchor="middle" font-family="Poppins, sans-serif">Initialize open_heap, g_score[S] = 0</text>
+                        <text x="190" y="117" fill="#6d5690" font-size="10.5" text-anchor="middle" font-family="Poppins, sans-serif">Push S with f = 0 + Manhattan(S, G)</text>
+                        <line x1="190" y1="128" x2="190" y2="152" stroke="#8f6ed5" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                        <!-- Decision: Empty? -->
+                        <polygon points="190,154 295,196 190,238 85,196" fill="#ffeaf3" stroke="#f49ac1" stroke-width="1.8"/>
+                        <text x="190" y="200" fill="#702348" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">open_heap empty?</text>
+
+                        <!-- Yes -> No Path -->
+                        <line x1="295" y1="196" x2="335" y2="196" stroke="#e05879" stroke-width="1.8"/>
+                        <text x="313" y="188" fill="#c93d60" font-size="10" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">Yes</text>
+                        <rect x="285" y="255" width="90" height="44" rx="12" fill="#ffe9ee" stroke="#f05a6e" stroke-width="1.5"/>
+                        <text x="330" y="281" fill="#9e2241" font-size="11" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">No Path</text>
+                        <line x1="335" y1="196" x2="335" y2="253" stroke="#e05879" stroke-width="1.8" marker-end="url(#arrowPink)"/>
+
+                        <!-- No -> Pop lowest F -->
+                        <line x1="190" y1="238" x2="190" y2="266" stroke="#8f6ed5" stroke-width="1.8" marker-end="url(#arrow)"/>
+                        <text x="206" y="254" fill="#6b46b5" font-size="10" font-weight="700" font-family="Poppins, sans-serif">No</text>
+
+                        <rect x="65" y="268" width="250" height="46" rx="12" fill="#f7f2ff" stroke="#b69ef0" stroke-width="1.5"/>
+                        <text x="190" y="289" fill="#2e1e47" font-size="12" font-weight="600" text-anchor="middle" font-family="Poppins, sans-serif">Pop node with lowest f(n)</text>
+                        <text x="190" y="305" fill="#6d5690" font-size="11" text-anchor="middle" font-family="Poppins, sans-serif">Skip if already in closed_set</text>
+                        <line x1="190" y1="314" x2="190" y2="338" stroke="#8f6ed5" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                        <!-- Decision: Goal? -->
+                        <polygon points="190,340 285,378 190,416 95,378" fill="#fff5d6" stroke="#f0be4a" stroke-width="1.5"/>
+                        <text x="190" y="382" fill="#6e4d00" font-size="12" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">current == goal?</text>
+
+                        <!-- Yes -> Reconstruct -->
+                        <line x1="285" y1="378" x2="330" y2="378" stroke="#2ea86f" stroke-width="1.8"/>
+                        <text x="307" y="370" fill="#1e7d50" font-size="10" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">Yes</text>
+                        <line x1="330" y1="378" x2="330" y2="540" stroke="#2ea86f" stroke-width="1.8"/>
+                        <line x1="330" y1="540" x2="277" y2="540" stroke="#2ea86f" stroke-width="1.8" marker-end="url(#arrowMint)"/>
+
+                        <!-- No -> Explore neighbors -->
+                        <line x1="190" y1="416" x2="190" y2="444" stroke="#8f6ed5" stroke-width="1.8" marker-end="url(#arrow)"/>
+                        <text x="206" y="432" fill="#6b46b5" font-size="10" font-weight="700" font-family="Poppins, sans-serif">No</text>
+
+                        <rect x="45" y="446" width="230" height="58" rx="12" fill="#f7f2ff" stroke="#b69ef0" stroke-width="1.5"/>
+                        <text x="160" y="468" fill="#2e1e47" font-size="12" font-weight="600" text-anchor="middle" font-family="Poppins, sans-serif">Check 4 Neighbors (U, D, L, R)</text>
+                        <text x="160" y="484" fill="#6d5690" font-size="10.5" text-anchor="middle" font-family="Poppins, sans-serif">Compute g, h, f; update parent &amp;</text>
+                        <text x="160" y="497" fill="#6d5690" font-size="10.5" text-anchor="middle" font-family="Poppins, sans-serif">push improved nodes to open_heap</text>
+
+                        <!-- Loop back -->
+                        <path d="M 45 475 L 22 475 L 22 196 L 83 196" fill="none" stroke="#8f6ed5" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                        <!-- Output -->
+                        <rect x="65" y="520" width="210" height="52" rx="26" fill="#34c77b" stroke="#7fe3b0" stroke-width="1.5"/>
+                        <text x="170" y="544" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">Reconstruct Optimal Path</text>
+                        <text x="170" y="560" fill="#e9fcf2" font-size="10.5" text-anchor="middle" font-family="Poppins, sans-serif">Return path, cost &amp; stats</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

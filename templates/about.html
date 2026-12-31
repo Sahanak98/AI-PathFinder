@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}About Project - AI PATHFINDER{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <span class="section-tag">Project Overview</span>
+        <h1>About AI PATHFINDER</h1>
+        <p>A 5th-semester Information Science Engineering Artificial Intelligence programming assignment demonstrating optimal shortest path navigation using A* Search in Python.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="two-col">
+            <div class="card card-accent">
+                <div class="card-kicker">Problem Statement</div>
+                <h2>Grid-Based Optimal Pathfinding</h2>
+                <p>
+                    Develop a grid-based navigation system that finds an optimal path between two selected
+                    locations containing obstacles using the <strong>A* search algorithm</strong> and the
+                    <strong>Manhattan distance</strong> heuristic.
+                </p>
+                <p>
+                    The system displays the complete search process, the final shortest route, and the exact
+                    total path cost computed by Python.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-kicker">Objectives</div>
+                <h2>Key Project Goals</h2>
+                <ul class="check-list">
+                    <li>Implement A* completely from scratch in Python using <code>heapq</code></li>
+                    <li>Guarantee optimal shortest paths with admissible Manhattan heuristic</li>
+                    <li>Handle edge cases: blocked cells, no path, identical start/goal, boundaries</li>
+                    <li>Build a clean Flask API separating backend AI logic from frontend visuals</li>
+                    <li>Provide educational visualizations, G/H/F inspection, and Dijkstra comparison</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- System Architecture -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-tag">Architecture</span>
+            <h2>System Architecture</h2>
+            <p>All pathfinding computation strictly executes inside the Python Flask backend&mdash;never fabricated or replaced by JavaScript.</p>
+        </div>
+
+        <div class="svg-diagram-card">
+            <svg viewBox="0 0 880 210" width="840" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI PATHFINDER System Architecture Diagram">
+                <defs>
+                    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#8f6ed5"/>
+                    </marker>
+                    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#e47ca8"/>
+                    </marker>
+                </defs>
+
+                <!-- Frontend Box -->
+                <rect x="20" y="30" width="230" height="145" rx="20" fill="#f7f2ff" stroke="#8f6ed5" stroke-width="2"/>
+                <text x="135" y="60" fill="#6b46b5" font-size="11" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">FRONTEND (BROWSER)</text>
+                <text x="135" y="88" fill="#2e1e47" font-size="15" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">HTML5 / CSS3 / JS</text>
+                <text x="135" y="114" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">25 &times; 35 Interactive Grid</text>
+                <text x="135" y="135" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">Playback &amp; Cost Inspector</text>
+                <text x="135" y="156" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">Stats &amp; Export Panel</text>
+
+                <!-- Arrows Frontend <-> Flask -->
+                <line x1="252" y1="84" x2="320" y2="84" stroke="#8f6ed5" stroke-width="2" marker-end="url(#arrB)"/>
+                <text x="286" y="75" fill="#6b46b5" font-size="10.5" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">POST JSON</text>
+                <line x1="320" y1="126" x2="252" y2="126" stroke="#e47ca8" stroke-width="2" marker-end="url(#arrC)"/>
+                <text x="286" y="143" fill="#c95689" font-size="10.5" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">Trace JSON</text>
+
+                <!-- Flask Box -->
+                <rect x="325" y="30" width="230" height="145" rx="20" fill="#fff0f7" stroke="#f49ac1" stroke-width="2"/>
+                <text x="440" y="60" fill="#c95689" font-size="11" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">WEB BACKEND</text>
+                <text x="440" y="88" fill="#2e1e47" font-size="15" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">Flask (app.py)</text>
+                <text x="440" y="114" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">Serves Templates &amp; Assets</text>
+                <text x="440" y="135" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">/api/search &amp; /api/compare</text>
+                <text x="440" y="156" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">Payload Validation &amp; Errors</text>
+
+                <!-- Arrows Flask <-> A* Engine -->
+                <line x1="557" y1="84" x2="625" y2="84" stroke="#8f6ed5" stroke-width="2" marker-end="url(#arrB)"/>
+                <text x="591" y="75" fill="#6b46b5" font-size="10.5" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">Call</text>
+                <line x1="625" y1="126" x2="557" y2="126" stroke="#e47ca8" stroke-width="2" marker-end="url(#arrC)"/>
+                <text x="591" y="143" fill="#c95689" font-size="10.5" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">Dict Result</text>
+
+                <!-- Algorithm Box -->
+                <rect x="630" y="30" width="230" height="145" rx="20" fill="#fff8e6" stroke="#f0be4a" stroke-width="2"/>
+                <text x="745" y="60" fill="#9c6b00" font-size="11" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">AI ENGINE (PYTHON)</text>
+                <text x="745" y="88" fill="#2e1e47" font-size="15" font-weight="700" text-anchor="middle" font-family="Poppins, sans-serif">astar.py</text>
+                <text x="745" y="114" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">A* Search &amp; Dijkstra</text>
+                <text x="745" y="135" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">heapq Min-Priority Queue</text>
+                <text x="745" y="156" fill="#6d5690" font-size="11.5" text-anchor="middle" font-family="Poppins, sans-serif">Manhattan Heuristic</text>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- Technologies & Applications -->
+<section class="section">
+    <div class="container">
+        <div class="two-col">
+            <div class="card">
+                <div class="card-kicker">Technology Stack</div>
+                <h2>Technologies Used</h2>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Layer</th><th>Technology</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Algorithm Engine</td><td>Python 3, <code>heapq</code>, <code>time</code></td></tr>
+                            <tr><td>Web Framework</td><td>Flask 3 (Python REST API)</td></tr>
+                            <tr><td>Frontend Structure</td><td>HTML5 + Jinja2 Templates</td></tr>
+                            <tr><td>Styling &amp; Layout</td><td>CSS3 Grid, Flexbox, Minimal Pastel Lavender Theme</td></tr>
+                            <tr><td>Interactivity</td><td>Vanilla JavaScript (Fetch API)</td></tr>
+                            <tr><td>Automated Testing</td><td>Python <code>unittest</code> (<code>tests/test_astar.py</code>)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-kicker">Evaluation Rubric (20 Marks)</div>
+                <h2>Assignment Alignment</h2>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Criterion</th><th>Marks</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Problem understanding &amp; AI concepts</td><td><strong>2</strong></td></tr>
+                            <tr><td>Algorithm &amp; Python implementation</td><td><strong>6</strong></td></tr>
+                            <tr><td>Program correctness &amp; tests</td><td><strong>6</strong></td></tr>
+                            <tr><td>Execution &amp; live demonstration</td><td><strong>3</strong></td></tr>
+                            <tr><td>Viva-voce preparation</td><td><strong>3</strong></td></tr>
+                            <tr><td><strong>Total</strong></td><td><strong>20</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-head" style="margin-top:3.5rem;margin-bottom:1.8rem;">
+            <span class="section-tag">Real-World Impact</span>
+            <h2>Applications of A* Search</h2>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">APP 01</div>
+                <h3>GPS &amp; Road Navigation</h3>
+                <p>Computes fastest routes between intersections while accounting for roadblocks and map topology.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">APP 02</div>
+                <h3>Autonomous Robotics</h3>
+                <p>Guides mobile robots safely around static or dynamic obstacles in indoor floor plans.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">APP 03</div>
+                <h3>Video Game AI</h3>
+                <p>Enables NPCs and strategy units to navigate tile maps smartly around walls and terrain.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">APP 04</div>
+                <h3>Warehouse Automation</h3>
+                <p>Coordinates picking robots across aisle grids to minimize travel distance and energy.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">APP 05</div>
+                <h3>Emergency Evacuation</h3>
+                <p>Calculates optimal escape routes through building corridors while avoiding blocked exits.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">APP 06</div>
+                <h3>Network Packet Routing</h3>
+                <p>Assists in selecting low-cost paths across interconnected graph topologies.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

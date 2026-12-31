@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}AI PATHFINDER - Intelligent Shortest Path Navigation System{% endblock %}
+
+{% block content %}
+<!-- Minimal Hero Section -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <div class="eyebrow">
+                <span class="dot"></span>
+                Python &amp; Flask &bull; A* Search Algorithm
+            </div>
+            <h1>AI <span>PATHFINDER</span></h1>
+            <p class="hero-subtitle">Intelligent Shortest Path Navigation System</p>
+            <p class="hero-desc">
+                Explore how informed search finds optimal routes around obstacles using a clean,
+                from-scratch Python <strong>A* algorithm</strong> and the <strong>Manhattan distance</strong> heuristic.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('visualizer') }}" class="btn btn-primary btn-lg">
+                    Start Visualizing
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+                <a href="{{ url_for('learn') }}" class="btn btn-pink btn-lg">Learn A* Search</a>
+            </div>
+        </div>
+
+        <!-- Elegant Minimal Pathfinding Illustration -->
+        <div class="hero-visual">
+            <div class="preview-card">
+                <div class="preview-top">
+                    <div class="preview-header-left">
+                        <span class="preview-dots"><i></i><i></i><i></i></span>
+                        <span class="preview-title">Optimal Route Preview</span>
+                    </div>
+                    <span class="preview-badge">f = g + h</span>
+                </div>
+
+                <!-- Minimal pastel vector path map -->
+                <svg viewBox="0 0 460 112" width="100%" style="display:block;border-radius:10px;margin-bottom:0.75rem;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimal dotted shortest path illustration">
+                    <rect width="460" height="112" rx="10" fill="#fffaf5"/>
+                    <rect x="16" y="16" width="82" height="36" rx="8" fill="#e9f9f0"/>
+                    <rect x="114" y="16" width="96" height="30" rx="8" fill="#f3ecff"/>
+                    <rect x="228" y="16" width="104" height="38" rx="8" fill="#ffeaf3"/>
+                    <rect x="348" y="16" width="96" height="36" rx="8" fill="#eaf5ff"/>
+                    <rect x="16" y="66" width="104" height="30" rx="8" fill="#f3ecff"/>
+                    <rect x="136" y="62" width="110" height="34" rx="8" fill="#e9f9f0"/>
+                    <rect x="262" y="66" width="84" height="30" rx="8" fill="#fff2dc"/>
+                    <rect x="362" y="64" width="82" height="32" rx="8" fill="#ffeaf3"/>
+                    <path class="dotted-route" d="M 52 78 C 98 78, 102 44, 162 44 C 222 44, 218 76, 286 76 C 344 76, 352 44, 408 44" fill="none" stroke="#8f6ed5" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="52" cy="78" r="8" fill="#34c77b" stroke="#ffffff" stroke-width="2.5"/>
+                    <circle cx="162" cy="44" r="4" fill="#ffffff" stroke="#8f6ed5" stroke-width="2.2"/>
+                    <circle cx="286" cy="76" r="4" fill="#ffffff" stroke="#f49ac1" stroke-width="2.2"/>
+                    <circle cx="408" cy="44" r="8" fill="#f05a6e" stroke="#ffffff" stroke-width="2.5"/>
+                </svg>
+
+                <!-- Clean compact mini grid -->
+                <div class="mini-grid" aria-label="Mini A* shortest path grid preview">
+                    <span class="mg start">S</span><span class="mg path"></span><span class="mg path"></span><span class="mg exp"></span><span class="mg wall"></span><span class="mg"></span><span class="mg"></span><span class="mg"></span><span class="mg"></span>
+                    <span class="mg exp"></span><span class="mg open"></span><span class="mg path"></span><span class="mg exp"></span><span class="mg wall"></span><span class="mg open"></span><span class="mg exp"></span><span class="mg"></span><span class="mg"></span>
+                    <span class="mg"></span><span class="mg wall"></span><span class="mg path"></span><span class="mg wall"></span><span class="mg wall"></span><span class="mg exp"></span><span class="mg exp"></span><span class="mg open"></span><span class="mg"></span>
+                    <span class="mg"></span><span class="mg wall"></span><span class="mg path"></span><span class="mg path"></span><span class="mg path"></span><span class="mg path"></span><span class="mg exp"></span><span class="mg exp"></span><span class="mg open"></span>
+                    <span class="mg"></span><span class="mg"></span><span class="mg exp"></span><span class="mg wall"></span><span class="mg open"></span><span class="mg path"></span><span class="mg path"></span><span class="mg path"></span><span class="mg goal">G</span>
+                </div>
+
+                <div class="preview-footer">
+                    <span><i class="swatch sw-start"></i>Start</span>
+                    <span><i class="swatch sw-explored"></i>Explored</span>
+                    <span><i class="swatch sw-open"></i>Frontier</span>
+                    <span><i class="swatch sw-path"></i>Optimal Path</span>
+                    <span><i class="swatch sw-goal"></i>Goal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Four Compact Feature Highlights -->
+<section class="hero-features-strip">
+    <div class="container">
+        <div class="mini-feature-grid">
+            <div class="mini-feature-card">
+                <div class="mf-icon mf-purple" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
+                <div>
+                    <h3>Interactive 25&times;35 Grid</h3>
+                    <p>Draw obstacles, move Start &amp; Goal, or load optional presets.</p>
+                </div>
+            </div>
+
+            <div class="mini-feature-card">
+                <div class="mf-icon mf-pink" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg>
+                </div>
+                <div>
+                    <h3>Python A* Engine</h3>
+                    <p>Built from scratch inside <code>astar.py</code> using <code>heapq</code>.</p>
+                </div>
+            </div>
+
+            <div class="mini-feature-card">
+                <div class="mf-icon mf-sky" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </div>
+                <div>
+                    <h3>Manhattan Heuristic</h3>
+                    <p>Admissible 4-direction distance guaranteeing optimal paths.</p>
+                </div>
+            </div>
+
+            <div class="mini-feature-card">
+                <div class="mf-icon mf-cream" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>
+                </div>
+                <div>
+                    <h3>Compare &amp; Inspect</h3>
+                    <p>Benchmark against Dijkstra, inspect costs &amp; export data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Problem Statement & Why It Matters -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="two-col">
+            <article class="card card-accent">
+                <div class="card-kicker">Official Problem Statement</div>
+                <h2>Grid-Based Optimal Navigation</h2>
+                <p>
+                    Find an <strong>optimal shortest path</strong> between two selected locations in a grid
+                    containing obstacles using the <strong>A* Search Algorithm</strong> with
+                    <strong>Manhattan distance</strong> as the heuristic.
+                </p>
+                <ul class="check-list">
+                    <li>Configurable 25 &times; 35 grid with obstacles</li>
+                    <li>Custom source and destination selection</li>
+                    <li>From-scratch Python A* implementation</li>
+                    <li>Visual optimal route and exact path cost</li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <div class="card-kicker">Why It Matters</div>
+                <h2>Intelligent Search Over Blind Traversal</h2>
+                <p>
+                    Uninformed algorithms expand outward blindly and waste time on large maps.
+                    By pairing actual distance travelled with an admissible heuristic estimate,
+                    A* powers modern navigation, robotics, and planning systems.
+                </p>
+                <div class="pill-row">
+                    <span class="pill">GPS Navigation</span>
+                    <span class="pill">Robotics</span>
+                    <span class="pill">Game AI</span>
+                    <span class="pill">Logistics</span>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Core Formula & How It Works -->
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-tag">Core Formula</span>
+            <h2>How A* Scores Every Cell</h2>
+            <p>Python&rsquo;s <code>heapq</code> priority queue always expands the cell with the lowest total estimated cost.</p>
+        </div>
+
+        <div class="formula-banner">
+            <code>f(n) = g(n) + h(n)</code>
+        </div>
+
+        <div class="three-col">
+            <div class="card">
+                <div class="badge-circle">G</div>
+                <h3>Actual Cost &mdash; g(n)</h3>
+                <p>Exact steps taken from the Start cell to <code>n</code>. Each valid orthogonal move adds <strong>1</strong>.</p>
+            </div>
+            <div class="card">
+                <div class="badge-circle cyan">H</div>
+                <h3>Heuristic &mdash; h(n)</h3>
+                <p>Estimated distance remaining to Goal using Manhattan distance: <code>|x1 - x2| + |y1 - y2|</code>.</p>
+            </div>
+            <div class="card">
+                <div class="badge-circle gold">F</div>
+                <h3>Total Priority &mdash; f(n)</h3>
+                <p>Combined score guiding exploration efficiently while guaranteeing the shortest path.</p>
+            </div>
+        </div>
+
+        <div class="cta-banner">
+            <div>
+                <h3>Open the Interactive Visualizer</h3>
+                <p>Start from a clean empty grid, draw your own walls, and watch Python solve it live.</p>
+            </div>
+            <a href="{{ url_for('visualizer') }}" class="btn btn-primary btn-lg">Launch Visualizer</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

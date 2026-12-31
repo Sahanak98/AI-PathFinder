@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Pathfinding Visualizer - AI PATHFINDER{% endblock %}
+
+{% block content %}
+<section class="viz-section">
+    <div class="container-wide">
+        <!-- Minimal Header Row -->
+        <div class="viz-header">
+            <div>
+                <h1>Pathfinding Visualizer</h1>
+                <p>Draw obstacles or choose a preset, then run the real Python A* algorithm via Flask.</p>
+            </div>
+            <span class="viz-grid-size-badge">25 &times; 35 Grid</span>
+        </div>
+
+        <!-- Two-Row Balanced Toolbar -->
+        <div class="toolbar-card" role="toolbar" aria-label="Pathfinding controls">
+            <!-- Row 1: Drawing Tools (Left) & Grid Actions (Right) -->
+            <div class="toolbar-row">
+                <div class="toolbar-group" role="group" aria-label="Grid editing tools">
+                    <button type="button" class="mode-btn active" data-mode="wall" title="Draw obstacles">
+                        <span class="mode-dot" style="background:var(--cell-wall);"></span> Wall
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="erase" title="Erase obstacles">
+                        <span class="mode-dot" style="background:#ffffff;border:1.5px solid #cbb9ec;"></span> Erase
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="start" title="Move Start position">
+                        <span class="mode-dot" style="background:var(--cell-start);"></span> Start
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="goal" title="Move Goal position">
+                        <span class="mode-dot" style="background:var(--cell-goal);"></span> Goal
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="inspect" title="Inspect G, H, F costs">
+                        <span class="mode-dot" style="background:var(--pink);"></span> Inspect
+                    </button>
+                </div>
+
+                <div class="toolbar-group" role="group" aria-label="Grid generators and clear actions">
+                    <button type="button" id="btnRandomObstacles" class="btn btn-secondary btn-sm" title="Generate random obstacles">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/></svg>
+                        Obstacles
+                    </button>
+                    <button type="button" id="btnRandomMaze" class="btn btn-secondary btn-sm" title="Generate random maze">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h10V3"/><path d="M9 21v-6h12"/></svg>
+                        Maze
+                    </button>
+                    <button type="button" id="btnClear" class="btn btn-secondary btn-sm" title="Clear all obstacles">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                        Clear
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-danger btn-sm" title="Reset grid, positions, and stats">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Algorithm, Preset & Speed (Left) & Run/Playback Controls (Right) -->
+            <div class="toolbar-row">
+                <div class="toolbar-group" role="group" aria-label="Algorithm, preset, and speed settings">
+                    <select id="algorithmSelect" class="select-input" aria-label="Algorithm selection">
+                        <option value="astar" selected>A* Search</option>
+                    </select>
+
+                    <select id="presetSelect" class="select-input" aria-label="Obstacle preset selection">
+                        <option value="empty" selected>Empty Grid (Default)</option>
+                        <option value="default">Custom Layout</option>
+                        <option value="narrow">Narrow Passage</option>
+                        <option value="utrap">U-Shape Trap</option>
+                        <option value="twin">Twin Barriers</option>
+                    </select>
+
+                    <div class="speed-control" title="Animation speed">
+                        <label for="speedSlider">Speed</label>
+                        <input type="range" id="speedSlider" min="1" max="5" value="4" step="1">
+                        <strong id="speedLabel">Fast</strong>
+                    </div>
+                </div>
+
+                <div class="toolbar-group" role="group" aria-label="Search playback controls">
+                    <button type="button" id="btnStart" class="btn btn-primary btn-sm">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        Start Search
+                    </button>
+                    <button type="button" id="btnPause" class="btn btn-warning btn-sm" disabled>Pause</button>
+                    <button type="button" id="btnStepBack" class="btn btn-secondary btn-icon" disabled title="Step backward" aria-label="Step backward">&laquo;</button>
+                    <button type="button" id="btnStepForward" class="btn btn-secondary btn-icon" disabled title="Step forward" aria-label="Step forward">&raquo;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Neat Single Horizontal Statistics Strip -->
+        <div class="stats-strip" aria-label="Search performance statistics">
+            <div class="stats-primary">
+                <div class="stat-inline highlight">
+                    <span>Path Cost</span>
+                    <strong id="statCost">&mdash;</strong>
+                </div>
+                <span class="stat-sep" aria-hidden="true"></span>
+                <div class="stat-inline">
+                    <span>Nodes Explored</span>
+                    <strong id="statExplored">&mdash;</strong>
+                </div>
+                <span class="stat-sep" aria-hidden="true"></span>
+                <div class="stat-inline">
+                    <span>Execution Time</span>
+                    <strong id="statTime">&mdash;</strong>
+                </div>
+                <span class="stat-sep" aria-hidden="true"></span>
+                <div class="stat-inline">
+                    <span>Path Length</span>
+                    <strong id="statLength">&mdash;</strong>
+                </div>
+            </div>
+
+            <div class="stats-meta">
+                <span class="status-pill" id="boxFound">Found: <strong id="statFound">&mdash;</strong></span>
+                <span>Walls: <strong id="statObstacles" style="font-family:var(--font-mono);color:var(--text-primary);">0</strong></span>
+                <span>Open: <strong id="statOpen" style="font-family:var(--font-mono);color:var(--text-primary);">&mdash;</strong></span>
+                <span id="statHeuristic" style="font-family:var(--font-mono);color:var(--purple-deep);">Manhattan</span>
+                <span id="statAlgoBadge" style="display:none;">Python Backend</span>
+                <span class="meta-progress">
+                    <span id="stepCounter" style="font-family:var(--font-mono);">0 / 0</span>
+                    <span class="progress-track"><span id="progressFill" class="progress-fill"></span></span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Centered Interactive Grid -->
+        <div class="grid-card">
+            <div id="statusBanner" class="status-banner">
+                <span>Ready! Empty 25 &times; 35 grid with Start <strong>(12, 6)</strong> and Goal <strong>(12, 28)</strong>. Draw obstacles or click <strong>Start Search</strong>.</span>
+            </div>
+
+            <div class="grid-scroll">
+                <div id="pathGrid" class="path-grid" aria-label="25 by 35 interactive pathfinding grid"></div>
+            </div>
+
+            <!-- Small Clear Legend -->
+            <div class="legend-bar" aria-label="Grid color legend">
+                <span class="legend-item"><i class="swatch sw-start"></i> Start</span>
+                <span class="legend-item"><i class="swatch sw-goal"></i> Goal</span>
+                <span class="legend-item"><i class="swatch sw-wall"></i> Obstacle</span>
+                <span class="legend-item"><i class="swatch sw-explored"></i> Explored</span>
+                <span class="legend-item"><i class="swatch sw-open"></i> Frontier</span>
+                <span class="legend-item"><i class="swatch sw-path"></i> Optimal Path</span>
+                <span class="legend-item"><i class="swatch sw-empty"></i> Empty</span>
+            </div>
+        </div>
+
+        <!-- Collapsible Advanced Sections (Closed by Default) -->
+        <div class="advanced-stack">
+            <!-- Collapsible Cell Cost Inspector -->
+            <details class="collapsible-card" id="inspectorDetails">
+                <summary>
+                    <span class="summary-left">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                        Cell Cost Inspector
+                    </span>
+                    <span style="display:inline-flex;align-items:center;gap:0.5rem;">
+                        <span class="summary-hint">f = g + h</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </span>
+                </summary>
+                <div class="collapsible-body">
+                    <div class="inspector-grid">
+                        <div class="insp-tile"><span>Cell (row, col)</span><strong id="inspCoord">&mdash;</strong></div>
+                        <div class="insp-tile"><span>Status</span><strong id="inspStatus">&mdash;</strong></div>
+                        <div class="insp-tile"><span>Parent Node</span><strong id="inspParent">&mdash;</strong></div>
+                        <div class="insp-tile"><span>G Cost</span><strong id="inspG">&mdash;</strong></div>
+                        <div class="insp-tile"><span>H Cost</span><strong id="inspH">&mdash;</strong></div>
+                        <div class="insp-tile"><span>F Cost (G + H)</span><strong id="inspF">&mdash;</strong></div>
+                    </div>
+                    <p class="inspector-hint">
+                        Hover or click any visited cell after running a search to inspect exact Python values.
+                    </p>
+                </div>
+            </details>
+
+            <!-- Collapsible Export Results -->
+            <details class="collapsible-card" id="exportDetails">
+                <summary>
+                    <span class="summary-left">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--pink-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export Results
+                    </span>
+                    <span style="display:inline-flex;align-items:center;gap:0.5rem;">
+                        <span class="summary-hint">JSON / CSV</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </span>
+                </summary>
+                <div class="collapsible-body">
+                    <div class="export-row">
+                        <button type="button" id="btnExportJson" class="btn btn-secondary btn-sm" disabled>Download JSON</button>
+                        <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm" disabled>Download CSV</button>
+                    </div>
+                    <p class="inspector-hint">
+                        Downloads real metrics, obstacle count, and shortest path coordinates returned by <code>astar.py</code>.
+                    </p>
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/visualizer.js') }}"></script>
+{% endblock %}
